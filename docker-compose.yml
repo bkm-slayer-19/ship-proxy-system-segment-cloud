@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  offshore-proxy:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "9999:9999"
+    networks:
+      - proxy-network
+    restart: unless-stopped
+
+  ship-proxy:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - OFFSHORE_HOST=offshore-proxy
+    depends_on:
+      - offshore-proxy
+    networks:
+      - proxy-network
+    restart: unless-stopped
+
+networks:
+  proxy-network:
+    driver: bridge
